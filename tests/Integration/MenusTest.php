@@ -203,4 +203,15 @@ final class MenusTest extends DatabaseTestCase
         $id = (int) $this->db->table(config('RoleWarden')->table('menus'))->where('slug', 'sidebar')->get()->getRow()->id;
         $this->assertTrue($menus->update($id, ['slug' => 'sidebar', 'name' => 'Renamed']));
     }
+
+    public function testRaisingTheDepthLimitNeedsNoCacheReset(): void
+    {
+        $this->storedMenu();
+        $user = $this->userWith('deep@example.com', ['tickets.view', 'tickets.manage']);
+        config('RoleWarden')->menuMaxDepth = 1;
+        $this->assertSame(['Tickets'], $this->labels(service('rwMenu')->forUser($user, 'sidebar')));
+
+        config('RoleWarden')->menuMaxDepth = 2;
+        $this->assertSame(['Tickets', 'Admin', 'Ticket 7'], $this->labels(service('rwMenu')->forUser($user, 'sidebar')));
+    }
 }

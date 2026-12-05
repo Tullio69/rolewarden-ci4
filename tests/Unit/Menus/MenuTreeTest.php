@@ -158,4 +158,16 @@ final class MenuTreeTest extends TestCase
 
         $this->assertSame([], MenuTree::fromRows($rows, 3));
     }
+
+    public function testUnreadablePermissionsHideTheItem(): void
+    {
+        $this->assertFalse(MenuTree::normalize(['route' => 'x', 'permissions' => [null]])['active']);
+        $this->assertFalse(MenuTree::normalize(['route' => 'x', 'permissions' => ['']])['active']);
+        $this->assertFalse(MenuTree::normalize(['route' => 'x', 'permissions' => 42])['active']);
+        $this->assertTrue(MenuTree::normalize(['route' => 'x', 'permissions' => []])['active']);
+
+        $nodes = MenuTree::fromRows([['id' => 1, 'parent_id' => null, 'sort' => 0, 'type' => 'route', 'label' => 'X', 'route_name' => 'x', 'permissions' => '[null]']], 3);
+        $this->assertSame([], $this->visible([['route' => 'x', 'permissions' => [null]]], ['a.b']));
+        $this->assertFalse($nodes[0]['active']);
+    }
 }

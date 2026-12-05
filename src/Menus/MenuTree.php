@@ -52,6 +52,9 @@ final class MenuTree
             $permissions = [$permissions];
         }
 
+        // An entry that is not a non-empty text cannot be checked: the item is hidden, never opened to everyone.
+        $unreadable = ! is_array($permissions) || array_filter($permissions, static fn ($p): bool => ! is_string($p) || $p === '') !== [];
+
         $children = [];
 
         foreach (is_array($item['children'] ?? null) ? $item['children'] : [] as $child) {
@@ -68,11 +71,11 @@ final class MenuTree
             'params' => array_values(array_filter(is_array($item['params'] ?? null) ? $item['params'] : [], 'is_scalar')),
             'url' => self::text($item['url'] ?? null),
             'newTab' => (bool) ($item['newTab'] ?? false),
-            'permissions' => array_values(array_unique(array_filter(is_array($permissions) ? $permissions : [], static fn ($p): bool => is_string($p) && $p !== ''))),
+            'permissions' => $unreadable ? [] : array_values(array_unique($permissions)),
             'match' => ($item['match'] ?? 'any') === 'all' ? 'all' : 'any',
             'guestOnly' => (bool) ($item['guestOnly'] ?? false),
             'badge' => self::text($item['badge'] ?? null),
-            'active' => (bool) ($item['active'] ?? true),
+            'active' => (bool) ($item['active'] ?? true) && ! $unreadable,
             'children' => $children,
         ];
     }

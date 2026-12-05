@@ -221,7 +221,8 @@ class Menus
                 'name' => (string) $menu['name'],
                 'description' => $menu['description'] ?? null,
                 'source' => 'database',
-                'items' => MenuTree::fromRows($byMenu[(int) $menu['id']] ?? [], $this->maxDepth()),
+                // Whole tree in the cache: the depth limit is applied when filtering, so changing it needs no cache reset.
+                'items' => MenuTree::fromRows($byMenu[(int) $menu['id']] ?? [], count($rows) + 1),
             ];
         }
 

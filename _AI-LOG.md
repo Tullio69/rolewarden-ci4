@@ -1995,3 +1995,10 @@ Formato di ogni voce:
 - Cosa ho fatto: schermata Rotte (`/rolewarden/routes`) e `service('rwRoutes')->all()`, su scelta di Fabio (M1 prima di M4). Collaudo indipendente ROUTES-M1 PASS senza difetti (voce sopra). Push sul branch della PR 1 su richiesta di Fabio. Inoltre, su sua richiesta, staging.rolewarden.com portato alla PR 1 (`2543441`) dal repo demo, branch `staging` `1df5ecf`.
 - Stato: completato
 - Note per il prossimo: ambiguita' A1-A4 del report ROUTES-M1 da portare a Fabio (A2, contratto di `all()`, prima di M4). Staging dipende dal branch della PR: prima di un fast-forward su `main` del demo il vincolo va riportato a `dev-main`. `/rolewarden/setup` della 1.2.0 e' raggiungibile da ospiti (chiede il codice di installazione): decidere se bloccarlo sulla demo pubblica.
+
+### [2026-12-05 21:50] - Claude
+- Tipo: deploy
+- Scope: repo `rolewarden-demo`, branch `staging` a `4d5aca3` (`f2b6847`: modulo a `dafaf97`, `app/Config/RoleWarden.php` con `$menus['demo']`, menu e CSS in `app/Views/demo_home.php`; `4d5aca3`: rotta `rolewarden/setup` dell'app che risponde 404); VPS staging.rolewarden.com. Nessun file del modulo.
+- Cosa ho fatto: su richiesta di Fabio, menu d'esempio filtrato per permesso nella home della demo, wizard di installazione bloccato nella demo, modulo all'ultima versione della PR 1. Deploy staging: migrazione `AddRoutePermissions` applicata; cancellato `writable/rolewarden/install-code.txt` sul server. Verifiche dal vivo: menu ospite "Sign in", admin "Panel, Users, Roles, Routes, Activity, Documents, Sign out", viewer "Panel, Users, Roles, Documents, Sign out"; `/rolewarden/setup` 404 in GET e POST per tutti; noindex presente; log senza errori.
+- Stato: completato. Demo pubblica (`main` del repo demo) ferma alla 1.1 (`2d692b0`).
+- Note per il prossimo: dopo il merge della PR 1 riportare il vincolo del modulo a `dev-main` su `staging`, poi fast-forward di `main` del demo solo su richiesta di Fabio.

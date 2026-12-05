@@ -1974,3 +1974,24 @@ Formato di ogni voce:
 - Cosa ho fatto: tappa M3 della Mappa degli accessi (spostata alla 1.3), menu dell'applicazione filtrati per permesso, su richiesta di Fabio. Collaudo indipendente MENU-M3 PASS, corretti due errori di documentazione e tre fragilita', riverifica PASS (report in `tests/Integration/MENU-M3-*.md`)
 - Stato: completato, sul branch `claude/project-thread-f1eqqc` (non ancora pushato)
 - Note per il prossimo: scelte da confermare con Fabio in `docs/BRIEF-v1.3.md` (niente campo `groups` per il vincolo 2, prefisso `acl_`, cache delle definizioni). Ambiguita' aperte: A4 (`//host`), A6 (pagina corrente a percorso esatto), A8 (`MenuItemModel` lancia eccezione su permesso non valido invece di `errors()`, da decidere prima di M4), SortableJS per M4. Nel cloud, eseguendo come root, 4 test dell'installer che usano `chmod 0444` falliscono: dipende dall'ambiente, non dal codice.
+
+### [2026-12-05 21:00] - Claude (Collaudatore ad Hoc, tappa ROUTES-M1)
+- Tipo: review
+- Scope: solo `tests/Integration/` (`verify-routes-m1.sh`, `verify-routes-m1.setup.sh`, `verify-routes-m1.migrations.sh`, `verify-routes-m1.py`, `verify-routes-m1.out.txt`, `ROUTES-M1-REPORT.md`) e questa voce
+- Cosa ho fatto: collaudo in nero del commit `fb13d0a` (schermata Rotte e servizio `rwRoutes`) su un'app CI4 4.7.6 + Shield in `/tmp/rw-app-m1` (copia di quella di MENU-M3, rotte e controller rifatti), modulo via Autoload, un modulo terzo finto `Acme\Shop`, database `rolewarden_test` svuotato e reinstallato come da documentazione. Confronto con `php spark routes`, rotte di prova per ogni stato, config modificata e rimessa (`$globals` con `session` e con `can:`, `$methods`, auto routing), utenti con ruolo del pannello, super admin, override negativo e positivo.
+- Esito: **PASS** sugli 8 punti della definizione di fatto (22 controlli su migrazione/rollback, 222 controlli HTTP/CLI, 0 falliti). Stato di approvazione: **approvato** dal collaudo. Difetti: nessuno.
+- Ambiguita' di specifica (non decise), dettagliate nel report:
+  - A1: in development la rotta `__hot-reload` di CI compare nella pagina e in `all()` da richiesta (origine "Application"), non in `spark routes` ne' in `all()` da comando.
+  - A2: la forma delle voci di `all()` (chiavi, `status` = `login`, `origin` = `app`, `path` come regex) non e' documentata; servira' a M4.
+  - A3: valori sconosciuti dei filtri (e `method=post` minuscolo) ignorati in silenzio, lista completa.
+  - A4: i filtri `$methods` sono contati (coerente con spark e col comportamento), README e brief non lo dicono.
+- DB: `rolewarden_test` ripristinato, dump identico allo snapshot (SHA-256 `86eee80d...`). `rolewarden` non toccato. Server fermato, app di prova fuori dal repository. Nessun file di `src/` toccato, nessun commit.
+- Stato: completato
+- Note per il prossimo: report in `tests/Integration/ROUTES-M1-REPORT.md`. Conviene documentare il contratto di `all()` (A2) prima dell'editor dei menu.
+
+### [2026-12-05 21:20] - Claude
+- Tipo: feature
+- Scope: tappa M1 (lettura rotte): `src/Access/RouteList.php`, `src/Controllers/RoutesController.php`, `src/Views/routes/index.php`, rotta e voce di barra laterale, migrazione `2026-12-05-200001_AddRoutePermissions` (`routes.view` al ruolo del pannello), servizio `rwRoutes`, file di lingua en/it, README, `documentation/configuration.html`, CHANGELOG, `docs/BRIEF-v1.3.md`, test `tests/Unit/Access/RouteListTest.php` e `tests/Integration/RoutesScreenTest.php`
+- Cosa ho fatto: schermata Rotte (`/rolewarden/routes`) e `service('rwRoutes')->all()`, su scelta di Fabio (M1 prima di M4). Collaudo indipendente ROUTES-M1 PASS senza difetti (voce sopra). Push sul branch della PR 1 su richiesta di Fabio. Inoltre, su sua richiesta, staging.rolewarden.com portato alla PR 1 (`2543441`) dal repo demo, branch `staging` `1df5ecf`.
+- Stato: completato
+- Note per il prossimo: ambiguita' A1-A4 del report ROUTES-M1 da portare a Fabio (A2, contratto di `all()`, prima di M4). Staging dipende dal branch della PR: prima di un fast-forward su `main` del demo il vincolo va riportato a `dev-main`. `/rolewarden/setup` della 1.2.0 e' raggiungibile da ospiti (chiede il codice di installazione): decidere se bloccarlo sulla demo pubblica.

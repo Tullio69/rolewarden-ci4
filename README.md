@@ -454,6 +454,18 @@ flagged (you can still save).
   `RoleWarden\Config\RoleWarden`. `documentation/design-guide.html` lists every token with
   its value in each theme and shows how; open it in a browser from the module folder.
 
+### Routes
+
+`/rolewarden/routes` (permission `routes.view`) lists every route the application defines, read
+from CodeIgniter's own routes and filter settings as `php spark routes` does: method, path,
+name, handler, the filters that run before it, the permission (`can:`, Shield's `permission:`)
+or group (`group:`) that protects it, and where it comes from (the application or a module).
+Each route is **Protected** (a permission or group filter), **Sign-in only** (only `session`,
+`tokens` or another Shield sign-in filter) or **Open**. It filters by method, origin, status and
+permission, with a search on path, name and handler. Routes reached through auto routing are not
+listed; when auto routing is on, the screen says so. `service('rwRoutes')->all()` gives the
+same list in code.
+
 ### Activity log
 
 `/rolewarden/activity` (permission `activity.view`) lists every change made from the panel to

@@ -1,0 +1,354 @@
+snapshot: 86eee80d708332d6217ca1c998a25d5728542430ddf0dba5d67d42a5dfd60c46  -
+setup done in /tmp/rw-app-m1 (port 8098)
+== fresh install on an emptied rolewarden_test ==
+Migrations complete.
+Migrations complete.
+Migrations complete.
+Seeded: RoleWarden\Database\Seeds\RoleWardenSeeder
+== fresh install (Settings, Shield, RoleWarden in separate batches, then seeder) ==
+PASS  routes.view exists after fresh migrate
+PASS  routes.view held by panel role (admin, default)
+PASS  super-admin role has no explicit row (passes by rule)
+== simulate a 1.2 install upgraded with a custom panel role ==
+
+CodeIgniter v4.7.6 Command Line Tool - Server Time: 2026-12-05 20:42:13 UTC+00:00
+
+RoleWarden.panelRole='helpdesk-admin'
+Running all new migrations...
+	Running: (RoleWarden) 2026-12-05-200001_RoleWarden\Database\Migrations\AddRoutePermissions
+Migrations complete.
+PASS  migrate runs only AddRoutePermissions
+PASS  routes.view given to the configured panel role
+PASS  AddRoutePermissions in its own new batch
+== rollback of that batch ==
+Rolling back migrations to batch:  3
+	Rolling back: (RoleWarden) 2026-12-05-200001_RoleWarden\Database\Migrations\AddRoutePermissions
+Done rolling back migrations.
+PASS  rollback without errors
+PASS  routes.view removed by rollback
+PASS  no orphan role_permissions
+PASS  other permissions untouched
+PASS  other migrations still there
+== back to the default panel role, migrate again ==
+
+CodeIgniter v4.7.6 Command Line Tool - Server Time: 2026-12-05 20:42:13 UTC+00:00
+
+RoleWarden.panelRole=NULL
+	Running: (RoleWarden) 2026-12-05-200001_RoleWarden\Database\Migrations\AddRoutePermissions
+Migrations complete.
+PASS  routes.view back on admin
+PASS  permission count as after fresh install
+PASS  role_permissions count as after fresh install
+== migrate again is a no-op ==
+PASS  second migrate runs nothing
+== panelRole '' (empty): nobody receives it ==
+
+CodeIgniter v4.7.6 Command Line Tool - Server Time: 2026-12-05 20:42:14 UTC+00:00
+
+RoleWarden.panelRole=''
+Migrations complete.
+PASS  routes.view exists
+PASS  no role holds routes.view
+
+CodeIgniter v4.7.6 Command Line Tool - Server Time: 2026-12-05 20:42:14 UTC+00:00
+
+RoleWarden.panelRole=NULL
+PASS  admin restored
+== full RoleWarden rollback and reinstall ==
+	Rolling back: (RoleWarden) 2026-09-20-100001_RoleWarden\Database\Migrations\CreateRoles
+Done rolling back migrations.
+PASS  full RoleWarden rollback without errors
+PASS  no acl_ tables left
+PASS  reinstall without errors
+PASS  routes.view on admin after reinstall
+migrations: 22 passed, 0 failed
+== users ==
+1
+2
+3
+4
+5
+plain: role user | paneladmin: admin (panel role) | superadm: super-admin | negadmin: admin + negative override routes.view | posonly: user + positive override routes.view
+Cache cleared.
+
+== Point 1: access ==
+PASS  guest is sent to sign in
+PASS  plain (no routes.view) is refused
+INFO  plain -> 302 http://127.0.0.1:8098/index.php
+PASS  negadmin (no routes.view) is refused
+INFO  negadmin -> 302 http://127.0.0.1:8098/index.php
+PASS  paneladmin (routes.view) is let in
+PASS  superadm (routes.view) is let in
+PASS  posonly (routes.view) is let in
+PASS  sidebar entry "Routes" shown for paneladmin (on /rolewarden/routes)
+PASS  sidebar entry "Routes" shown for superadm (on /rolewarden/routes)
+PASS  sidebar entry "Routes" shown for posonly (on /rolewarden/routes)
+PASS  sidebar entry "Routes" hidden for negadmin (on /rolewarden/users)
+PASS  routes page: no SQL error / stack trace on screen
+
+== Point 2: every route, compared with php spark routes ==
+INFO  spark routes: 99 rows, page: 100 rows
+PASS  header count equals listed rows
+PASS  no route of spark routes is missing from the page
+INFO  rows on the page that spark routes does not list: [('GET', '__hot-reload')]
+PASS  only __hot-reload (web-only, development) is extra
+PASS  names equal spark routes
+PASS  handlers equal spark routes
+PASS  before filters equal spark routes
+PASS  permission/group column matches can:/permission:/group: filters
+PASS  origin: Application / RoleWarden / CodeIgniter\Shield / Acme\Shop
+
+== Point 3: status of the fixture routes ==
+PASS  status of open/page = open
+PASS  status of open/csrf = open
+PASS  status of open/noop = open
+PASS  status of closure/x = open
+PASS  status of viewroute = open
+PASS  status of shop/catalog = open
+PASS  status of esc2//x = open
+PASS  status of needle/zzqq = open
+PASS  status of signin/session = login
+PASS  status of signin/tokens = login
+PASS  status of signin/chain = login
+PASS  status of signin/mysession = login
+PASS  status of sess/x = login
+PASS  status of prot/can = protected
+PASS  status of prot/canonly = protected
+PASS  status of prot/canmulti = protected
+PASS  status of prot/perm = protected
+PASS  status of prot/group = protected
+PASS  status of grp/a = protected
+PASS  status of grp/b/([0-9]+) = protected
+PASS  status of glob/x = protected
+PASS  status of esc/([^/]+) = protected
+PASS  status of shop/admin = protected
+PASS  status of rolewarden/routes = protected
+PASS  POST post/echo listed as Open
+PASS  PUT put/echo listed as Open
+PASS  DELETE del/echo listed as Open
+PASS  PATCH patch/echo listed as Open
+PASS  several permissions of one can: are all listed
+PASS  Shield's permission: listed as permission
+PASS  group: listed as groups
+PASS  status of every row consistent with its filters
+PASS  header "Open" count equals Open rows
+PASS  guest GET /open/page: reached=True agrees with "open"
+PASS  guest GET /open/csrf: reached=True agrees with "open"
+PASS  guest GET /open/noop: reached=True agrees with "open"
+PASS  guest GET /closure/x: reached=True agrees with "open"
+PASS  guest GET /viewroute: reached=True agrees with "open"
+PASS  guest GET /shop/catalog: reached=True agrees with "open"
+PASS  guest GET /needle/zzqq: reached=True agrees with "open"
+PASS  guest GET /signin/session: reached=False agrees with "login"
+PASS  guest GET /signin/tokens: reached=False agrees with "login"
+PASS  guest GET /signin/chain: reached=False agrees with "login"
+PASS  guest GET /signin/mysession: reached=False agrees with "login"
+PASS  guest GET /sess/x: reached=False agrees with "login"
+PASS  guest GET /prot/can: reached=False agrees with "protected"
+PASS  guest GET /prot/canonly: reached=False agrees with "protected"
+PASS  guest GET /prot/canmulti: reached=False agrees with "protected"
+PASS  guest GET /prot/perm: reached=False agrees with "protected"
+PASS  guest GET /prot/group: reached=False agrees with "protected"
+PASS  guest GET /grp/a: reached=False agrees with "protected"
+PASS  guest GET /glob/x: reached=False agrees with "protected"
+PASS  guest GET /shop/admin: reached=False agrees with "protected"
+
+== Point 4: filters ==
+PASS  filter {'method': 'GET'}: no SQL error / stack trace on screen
+PASS  method=GET: 59 rows, all GET
+PASS  filter {'method': 'POST'}: no SQL error / stack trace on screen
+PASS  method=POST: 38 rows, all POST
+PASS  filter {'method': 'PUT'}: no SQL error / stack trace on screen
+PASS  method=PUT: 1 rows, all PUT
+PASS  filter {'method': 'DELETE'}: no SQL error / stack trace on screen
+PASS  method=DELETE: 1 rows, all DELETE
+PASS  filter {'method': 'PATCH'}: no SQL error / stack trace on screen
+PASS  method=PATCH: 1 rows, all PATCH
+PASS  filter {'method': 'post'}: no SQL error / stack trace on screen
+INFO  method=post (lowercase): 100 rows
+PASS  filter {'origin': 'app'}: no SQL error / stack trace on screen
+PASS  origin=app: 32 rows
+PASS  filter {'origin': 'RoleWarden'}: no SQL error / stack trace on screen
+PASS  origin=RoleWarden: 55 rows
+PASS  filter {'origin': 'CodeIgniter\\Shield'}: no SQL error / stack trace on screen
+PASS  origin=CodeIgniter\Shield: 11 rows
+PASS  filter {'origin': 'Acme\\Shop'}: no SQL error / stack trace on screen
+PASS  origin=Acme\Shop: 2 rows
+PASS  filter {'status': 'protected'}: no SQL error / stack trace on screen
+PASS  status=protected: 47 rows
+PASS  filter {'status': 'login'}: no SQL error / stack trace on screen
+PASS  status=login: 17 rows
+PASS  filter {'status': 'open'}: no SQL error / stack trace on screen
+PASS  status=open: 36 rows
+PASS  the three statuses cover every route
+PASS  filter {'permission': 'tickets.view'}: no SQL error / stack trace on screen
+PASS  permission=tickets.view: 2 rows
+PASS  filter {'permission': 'grp.view'}: no SQL error / stack trace on screen
+PASS  permission=grp.view: 2 rows
+PASS  filter {'permission': 'users.view'}: no SQL error / stack trace on screen
+PASS  permission=users.view: 3 rows
+PASS  filter {'permission': 'routes.view'}: no SQL error / stack trace on screen
+PASS  permission=routes.view: 1 rows
+PASS  filter {'q': 'zzqq'}: no SQL error / stack trace on screen
+PASS  q=zzqq
+PASS  filter {'q': 'needle.name'}: no SQL error / stack trace on screen
+PASS  q=needle.name
+PASS  filter {'q': 'Catalog::index'}: no SQL error / stack trace on screen
+PASS  q=Catalog::index
+PASS  filter {'q': 'handlerneedle'}: no SQL error / stack trace on screen
+PASS  q=handlerneedle
+PASS  filter {'q': 'ZZQQ'}: no SQL error / stack trace on screen
+INFO  q=ZZQQ (case) -> 1 rows
+PASS  filter {'q': 'Page::echo'}: no SQL error / stack trace on screen
+PASS  q on handler Page::echo finds the echo routes
+PASS  filter {'method': 'GET', 'origin': 'app', 'status': 'protected', 'permission': 'tickets.view', 'q': 'canonly'}: no SQL error / stack trace on screen
+PASS  combined filters (method+origin+status+permission+q)
+PASS  filter {'method': 'POST', 'origin': 'RoleWarden', 'status': 'protected'}: no SQL error / stack trace on screen
+PASS  combined method=POST origin=RoleWarden status=protected (20)
+PASS  filter {'method': 'GET', 'status': 'open', 'origin': 'Acme\\Shop'}: no SQL error / stack trace on screen
+PASS  combined GET+open+Acme\Shop -> shop/catalog
+INFO  selected options kept after filtering: ['POST', 'protected']
+PASS  chosen filters stay selected in the form
+
+== Point 4: unknown values ==
+PASS  {'method': 'FOO'}: page answers 200
+PASS  {'method': 'FOO'}: no SQL error / stack trace on screen
+INFO  {'method': 'FOO'}: 100 rows
+PASS  {'origin': 'Nope\\Ns'}: page answers 200
+PASS  {'origin': 'Nope\\Ns'}: no SQL error / stack trace on screen
+INFO  {'origin': 'Nope\\Ns'}: 100 rows
+PASS  {'status': 'bogus'}: page answers 200
+PASS  {'status': 'bogus'}: no SQL error / stack trace on screen
+INFO  {'status': 'bogus'}: 100 rows
+PASS  {'permission': 'nope.none'}: page answers 200
+PASS  {'permission': 'nope.none'}: no SQL error / stack trace on screen
+INFO  {'permission': 'nope.none'}: 100 rows
+PASS  {'permission': 'not a slug'}: page answers 200
+PASS  {'permission': 'not a slug'}: no SQL error / stack trace on screen
+INFO  {'permission': 'not a slug'}: 100 rows
+PASS  {'q': '<script>alert(9)</sc...'}: page answers 200
+PASS  {'q': '<script>alert(9)</sc...'}: no SQL error / stack trace on screen
+INFO  {'q': '<script>alert(9)</sc...'}: 0 rows
+PASS  {'q': "' OR 1=1 --"}: page answers 200
+PASS  {'q': "' OR 1=1 --"}: no SQL error / stack trace on screen
+INFO  {'q': "' OR 1=1 --"}: 0 rows
+PASS  {'method[]': 'GET'}: page answers 200
+PASS  {'method[]': 'GET'}: no SQL error / stack trace on screen
+INFO  {'method[]': 'GET'}: 100 rows
+PASS  {'status[]': 'open', 'origin[]': 'x'}: page answers 200
+PASS  {'status[]': 'open', 'origin[]': 'x'}: no SQL error / stack trace on screen
+INFO  {'status[]': 'open', 'origin[]': 'x'}: 100 rows
+PASS  {'q[]': 'a'}: page answers 200
+PASS  {'q[]': 'a'}: no SQL error / stack trace on screen
+INFO  {'q[]': 'a'}: 100 rows
+PASS  {'q': 'xxxxxxxxxxxxxxxxxxxx...'}: page answers 200
+PASS  {'q': 'xxxxxxxxxxxxxxxxxxxx...'}: no SQL error / stack trace on screen
+INFO  {'q': 'xxxxxxxxxxxxxxxxxxxx...'}: 0 rows
+PASS  {'origin': '<b>x</b>'}: page answers 200
+PASS  {'origin': '<b>x</b>'}: no SQL error / stack trace on screen
+INFO  {'origin': '<b>x</b>'}: 100 rows
+PASS  {'method': '%00'}: page answers 200
+PASS  {'method': '%00'}: no SQL error / stack trace on screen
+INFO  {'method': '%00'}: 100 rows
+PASS  {'page': '-1'}: page answers 200
+PASS  {'page': '-1'}: no SQL error / stack trace on screen
+INFO  {'page': '-1'}: 100 rows
+PASS  {'permission[]': 'routes.view'}: page answers 200
+PASS  {'permission[]': 'routes.view'}: no SQL error / stack trace on screen
+INFO  {'permission[]': 'routes.view'}: 100 rows
+PASS  search text reflected escaped
+
+== Point 6: service(rwRoutes)->all() ==
+PASS  service list from a request has as many routes as the page
+PASS  service list equals the page row by row
+PASS  service list in the same order as the page
+INFO  service from CLI command: 99 routes; differences with request: [('GET', '__hot-reload')]
+PASS  service list from a spark command equals the request one (but __hot-reload)
+INFO  keys of one item: ['filters', 'groups', 'handler', 'method', 'name', 'origin', 'path', 'permissions', 'status']
+
+== Point 7: escaping ==
+PASS  route name with <script> escaped
+PASS  filter argument with <svg onload> escaped
+PASS  filter argument with <img onerror> escaped
+PASS  escaped name shown in the row
+PASS  filter by a permission with special characters works and is escaped
+
+== Point 8: routing after the screen ==
+PASS  routes page {} 200
+PASS  POST post/echo after the page {}
+PASS  PUT put/echo after the page
+PASS  DELETE del/echo after the page
+PASS  PATCH patch/echo after the page
+PASS  POST match/both after the page
+PASS  GET open/page after the page
+PASS  GET on a POST-only route still 404
+PASS  GET on POST-only: no SQL error / stack trace on screen
+PASS  routes page {'method': 'POST'} 200
+PASS  POST post/echo after the page {'method': 'POST'}
+PASS  PUT put/echo after the page
+PASS  DELETE del/echo after the page
+PASS  PATCH patch/echo after the page
+PASS  POST match/both after the page
+PASS  GET open/page after the page
+PASS  GET on a POST-only route still 404
+PASS  GET on POST-only: no SQL error / stack trace on screen
+PASS  routes page {'method': 'PUT', 'status': 'open'} 200
+PASS  POST post/echo after the page {'method': 'PUT', 'status': 'open'}
+PASS  PUT put/echo after the page
+PASS  DELETE del/echo after the page
+PASS  PATCH patch/echo after the page
+PASS  POST match/both after the page
+PASS  GET open/page after the page
+PASS  GET on a POST-only route still 404
+PASS  GET on POST-only: no SQL error / stack trace on screen
+PASS  inside a POST request, all() leaves the HTTP verb as it was
+PASS  inside a POST request, route_to() of a POST route still works after all()
+PASS  service list from a POST request equals the GET one
+PASS  inside a GET request, verb unchanged
+
+== Point 3 (phase B): global session filter in $globals with exceptions ==
+INFO  spark routes now shows for closure/x: 'session'
+PASS  phase B page: no SQL error / stack trace on screen
+PASS  global session: closure/x -> login
+PASS  global session: viewroute -> login
+PASS  global session: needle/zzqq -> login
+PASS  global session: open/page -> open
+PASS  global session: shop/catalog -> open
+PASS  global session: prot/can -> protected
+PASS  global session: glob/x -> protected
+PASS  global session: prot/group -> protected
+PASS  global session: POST post/echo -> Sign-in only
+PASS  guest GET /closure/x reached=False (behaviour agrees)
+PASS  guest GET /open/page reached=True (behaviour agrees)
+PASS  guest GET /viewroute reached=False (behaviour agrees)
+
+== Point 3 (phase B2): global can: filter in $globals ==
+PASS  phase B2 page: no SQL error / stack trace on screen
+INFO  phase B2 status 200
+PASS  global can:everything.view: open/page -> Protected with everything.view
+PASS  global can: except login -> login stays Open
+
+== Point 3 (phase B3): $methods filter (POST => session) ==
+INFO  spark routes for POST post/echo before filters: session
+INFO  $methods POST=>session: POST post/echo shown as ('Sign-in only', ['session'])
+INFO  guest POST post/echo with $methods session -> 303
+PASS  $methods: status agrees with behaviour (guest stopped => not Open)
+
+== new route added after visiting the page shows up (no stale list) ==
+PASS  a route added to Routes.php appears on the next visit
+
+== Point 5 (phase C): auto routing on ==
+PASS  auto routing page: no SQL error / stack trace on screen
+INFO  text that appears with auto routing on: ['Auto routing is on: pages reached through it are not listed here, and nothing guarantees they are protected.']
+PASS  the screen says auto routing is on
+PASS  auto routes not listed (same rows as without auto routing)
+PASS  the auto route /autox really answers (auto routing is on)
+PASS  the auto route autox is not in the list
+PASS  POST still works with auto routing after the page
+PASS  service list with auto routing: same count as the page
+PASS  with auto routing off /autox is 404 again
+PASS  with auto routing off again the notice is gone
+
+TOTAL: 222 passed, 0 failed
+== restore rolewarden_test ==
+restore: identical to snapshot (86eee80d708332d6...)

@@ -35,6 +35,34 @@ if (! function_exists('permissions')) {
     }
 }
 
+if (! function_exists('rolewarden_menu')) {
+    /**
+     * A menu as HTML, with only the items the visitor may see (see
+     * Config\RoleWarden::$menus). $options: 'view' for a view of your own,
+     * which gets $menu and $items; 'class' for extra classes on <nav>.
+     *
+     * @param array<string, mixed> $options
+     */
+    function rolewarden_menu(string $slug, array $options = []): string
+    {
+        return service('rwMenu')->render($slug, $options);
+    }
+}
+
+if (! function_exists('rolewarden_menu_tree')) {
+    /**
+     * The items of a menu the visitor may see, nested, for a template of
+     * your own: each has type, label, icon, href, newTab, current, open,
+     * badgeValue and children.
+     *
+     * @return list<array<string, mixed>>
+     */
+    function rolewarden_menu_tree(string $slug): array
+    {
+        return service('rwMenu')->tree($slug);
+    }
+}
+
 if (! function_exists('rw_query')) {
     /**
      * A query-string value as text: '' when missing or when it is not a

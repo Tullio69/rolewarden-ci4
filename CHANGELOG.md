@@ -7,6 +7,21 @@ version may require changes on your side, listed under "Upgrading". After any up
 
 ## [Unreleased]
 
+### Added
+- **Menus that follow permissions.** Declare a menu of your application in
+  `app/Config/RoleWarden.php` (`$menus`) or store it in the new `acl_menus` and `acl_menu_items`
+  tables, and print it with `rolewarden_menu('sidebar')`: each visitor sees only the items
+  whose permissions they hold (any or all of them), guest-only items show to guests, empty
+  headings and stray dividers disappear, the current page and its parents are marked.
+  `rolewarden_menu_tree()` returns the filtered items for a template of your own, and
+  `service('rwMenu')->registerBadge()` adds counters. Run `php spark migrate -n RoleWarden`
+  for the two new tables. See "Menus that follow permissions" in the API documentation.
+- **Routes screen**, `/rolewarden/routes` (new permission `routes.view`, given to the panel
+  role by the migration): every route the application defines with the filters that run before
+  it, the permission or group that protects it and a status (protected, sign-in only, open),
+  filtered by method, origin, status and permission. Same list in code:
+  `service('rwRoutes')->all()`.
+
 ## [1.2.0] - 2026-11-08
 
 ### Added

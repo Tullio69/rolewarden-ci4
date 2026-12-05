@@ -137,6 +137,8 @@ Le tabelle di Shield restano sue e non le tocchiamo. Il modulo ne aggiunge nove,
 | `acl_user_permissions` | Override per utente, con esito concesso o negato | Modulo | MVP |
 | `acl_sessions` | Sessioni aperte per browser, con hash del token, IP, user agent, ultimo accesso e selettore del remember token collegato | Modulo | v1.0 |
 | `acl_activity_log` | Chi ha cambiato cosa, su quale oggetto, quando | Modulo | v1.0 |
+| `acl_menus` | Menu dell'applicazione salvati in database, per slug | Modulo | v1.3 |
+| `acl_menu_items` | Voci dei menu, ad albero, con permessi richiesti (qualunque o tutti), solo ospiti, badge, ordine | Modulo | v1.3 |
 | `acl_notifications` | Notifiche per utente, con tipo, payload, stato letto | Modulo | v1.5 |
 | `acl_notification_preferences` | Scelte per utente su tipo di evento e canale | Modulo | v1.5 |
 | `acl_oauth_states` | Stati OAuth temporanei con scadenza, contro CSRF sul ritorno dal provider | Modulo | v1.5 |

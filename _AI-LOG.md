@@ -1926,3 +1926,79 @@ Formato di ogni voce:
 - Cosa ho fatto: il progetto entra in Regia (progetto 2). I 14 file di primo livello mancanti dal working tree (spostamento della cartella il 14/11) sono stati ripristinati da HEAD; `.regista.json`, registrazione del vecchio Regista Progetti su Notion, e' stato rimosso dal repository.
 - Stato: completato
 - Note per il prossimo: `CLAUDE.md` e `docs/codecanyon/scheda-prodotto.md` parlano ancora di CodeCanyon. Push di `main` e del tag `v1.2.0` da decidere con Fabio.
+
+### [2026-12-05 10:55] - Claude (Collaudatore ad Hoc, tappa MENU-M3)
+- Tipo: review
+- Scope: solo `tests/Integration/` (`verify-menu-m3.setup.sh`, `verify-menu-m3.py`, `verify-menu-m3.sh`, `verify-menu-m3.out.txt`, `MENU-M3-REPORT.md`) e questa voce
+- Cosa ho fatto: collaudo in nero del commit `de8e984` (menu filtrati per permesso) su un'app CI4 4.7.6 + Shield 1.5 creata da zero in `/tmp/rw-app`, con il modulo caricato via Autoload e cablato a mano, database `rolewarden_test`. Scenario helpdesk (Cliente, Operatore, Helpdesk admin, super admin, utente disattivato, override negativo), richieste HTTP con login Shield, scritture tramite `MenuModel`/`MenuItemModel`, migrate/rollback.
+- Esito: **PASS** sui 10 punti della definizione di fatto (127 controlli HTTP più migrate/rollback, 0 falliti). Stato di approvazione: **approvato** dal collaudo, con due correzioni di documentazione consigliate.
+  - D1: `api.html` e CHANGELOG nominano le tabelle `menus`/`menu_items`, quelle vere sono `acl_menus`/`acl_menu_items`.
+  - D2: il docblock di `$menus` dice `route_to()`, il comportamento e la doc dicono `url_to()`.
+- Ambiguità di specifica (non decise): 7, dettagliate nel report.
+  - A1: uno slug di permesso non valido in una voce manda in 500 la pagina, e `MenuItemModel` lo accetta.
+  - A2: uno slug di menu duplicato via `MenuModel` dà una `DatabaseException` col testo SQL.
+  - A3: i campi dei modelli non sono documentati.
+  - A4: un URL protocol-relative `//host` viene ammesso.
+  - A5: gli indirizzi `?x` non sono documentati.
+  - A6: per la pagina corrente il confronto è esatto e ignora la query string.
+  - A7: con dati incoerenti scritti direttamente nel database alcuni casi falliscono aperti (es. JSON dei permessi non valido).
+- DB: `rolewarden_test` ripristinato. Il dump è identico allo snapshot (SHA-256 `21db1764...65ae`), con 18 tabelle. `rolewarden` non toccato. Server fermato, app di prova fuori dal repository. Nessun commit.
+- Stato: completato
+- Note per il prossimo: report in `tests/Integration/MENU-M3-REPORT.md`. Le ambiguità A1 e A2 conviene deciderle prima dell'editor M4, che scriverà proprio tramite questi modelli.
+
+### [2026-12-05 12:30] - Claude (Collaudatore ad Hoc, riverifica MENU-M3)
+- Tipo: review
+- Scope: solo `tests/Integration/` (`verify-menu-m3-reverify.py`, `verify-menu-m3-reverify.sh`, `verify-menu-m3-reverify.out.txt`, `MENU-M3-REVERIFY-REPORT.md`) e questa voce
+- Cosa ho fatto: riverifica in nero del commit `7d660b4` sulla stessa app di prova `/tmp/rw-app`, database `rolewarden_test`.
+  - D1 e D2 controllati nei documenti.
+  - 61 nuovi controlli sul comportamento ora documentato per A1, A2, A3, A5 e A7.
+  - Suite del primo collaudo rilanciata: 127 controlli più migrate e rollback.
+- Esito: **PASS**, 0 falliti. Stato di approvazione: **approvato** dal collaudo.
+  - D1 e D2 corretti.
+  - Un permesso non valido viene rifiutato da `MenuItemModel` in insert e update. Se arriva dal database o dal config, la voce viene nascosta e la pagina risponde 200.
+  - Un JSON dei permessi illeggibile nasconde la voce.
+  - Uno slug di menu già usato dà `false` con un errore su `slug`, senza SQL. L'update che tiene il proprio slug funziona.
+  - I 15 campi documentati sono quelli accettati.
+  - Nessuna regressione.
+- Ambiguità di specifica (non decise):
+  - A4 e A6 restano aperte, anche se ora sono documentate.
+  - A8 (nuova): `MenuItemModel` rifiuta il permesso non valido lanciando `InvalidArgumentException`, mentre `MenuModel` restituisce `false` con `errors()`. Il chiamante, cioè l'editor M4, deve catturare l'eccezione.
+  - Residui di A7 non toccati: `match_mode` sconosciuto, `type` sconosciuto, etichetta vuota.
+- DB: `rolewarden_test` ripristinato. Il dump è identico allo snapshot (SHA-256 `8f9024d4...a10a9`), con 18 tabelle. `rolewarden` non toccato. Nessun file di `src/` toccato, nessun commit.
+- Stato: completato
+- Note per il prossimo: report in `tests/Integration/MENU-M3-REVERIFY-REPORT.md`. Conviene decidere A8 prima dell'editor M4.
+
+### [2026-12-05 12:40] - Claude
+- Tipo: feature
+- Scope: `src/Menus/` (nuovi `MenuTree`, `Menus`), migrazione `2026-12-05-100001_CreateMenus` (`acl_menus`, `acl_menu_items`), `src/Models/MenuModel.php`, `src/Models/MenuItemModel.php`, `src/Views/menu/default.php`, `src/Config/RoleWarden.php` (`$menus`, `$menuMaxDepth`), `src/Config/Services.php` (`rwMenu`), helper `rolewarden_menu()` e `rolewarden_menu_tree()`, `documentation/api.html` (sezione `menus`), `documentation/configuration.html`, `CHANGELOG.md`, `docs/SPEC.md`, nuovo `docs/BRIEF-v1.3.md`, test `tests/Unit/Menus/MenuTreeTest.php` e `tests/Integration/MenusTest.php`
+- Cosa ho fatto: tappa M3 della Mappa degli accessi (spostata alla 1.3), menu dell'applicazione filtrati per permesso, su richiesta di Fabio. Collaudo indipendente MENU-M3 PASS, corretti due errori di documentazione e tre fragilita', riverifica PASS (report in `tests/Integration/MENU-M3-*.md`)
+- Stato: completato, sul branch `claude/project-thread-f1eqqc` (non ancora pushato)
+- Note per il prossimo: scelte da confermare con Fabio in `docs/BRIEF-v1.3.md` (niente campo `groups` per il vincolo 2, prefisso `acl_`, cache delle definizioni). Ambiguita' aperte: A4 (`//host`), A6 (pagina corrente a percorso esatto), A8 (`MenuItemModel` lancia eccezione su permesso non valido invece di `errors()`, da decidere prima di M4), SortableJS per M4. Nel cloud, eseguendo come root, 4 test dell'installer che usano `chmod 0444` falliscono: dipende dall'ambiente, non dal codice.
+
+### [2026-12-05 21:00] - Claude (Collaudatore ad Hoc, tappa ROUTES-M1)
+- Tipo: review
+- Scope: solo `tests/Integration/` (`verify-routes-m1.sh`, `verify-routes-m1.setup.sh`, `verify-routes-m1.migrations.sh`, `verify-routes-m1.py`, `verify-routes-m1.out.txt`, `ROUTES-M1-REPORT.md`) e questa voce
+- Cosa ho fatto: collaudo in nero del commit `fb13d0a` (schermata Rotte e servizio `rwRoutes`) su un'app CI4 4.7.6 + Shield in `/tmp/rw-app-m1` (copia di quella di MENU-M3, rotte e controller rifatti), modulo via Autoload, un modulo terzo finto `Acme\Shop`, database `rolewarden_test` svuotato e reinstallato come da documentazione. Confronto con `php spark routes`, rotte di prova per ogni stato, config modificata e rimessa (`$globals` con `session` e con `can:`, `$methods`, auto routing), utenti con ruolo del pannello, super admin, override negativo e positivo.
+- Esito: **PASS** sugli 8 punti della definizione di fatto (22 controlli su migrazione/rollback, 222 controlli HTTP/CLI, 0 falliti). Stato di approvazione: **approvato** dal collaudo. Difetti: nessuno.
+- Ambiguita' di specifica (non decise), dettagliate nel report:
+  - A1: in development la rotta `__hot-reload` di CI compare nella pagina e in `all()` da richiesta (origine "Application"), non in `spark routes` ne' in `all()` da comando.
+  - A2: la forma delle voci di `all()` (chiavi, `status` = `login`, `origin` = `app`, `path` come regex) non e' documentata; servira' a M4.
+  - A3: valori sconosciuti dei filtri (e `method=post` minuscolo) ignorati in silenzio, lista completa.
+  - A4: i filtri `$methods` sono contati (coerente con spark e col comportamento), README e brief non lo dicono.
+- DB: `rolewarden_test` ripristinato, dump identico allo snapshot (SHA-256 `86eee80d...`). `rolewarden` non toccato. Server fermato, app di prova fuori dal repository. Nessun file di `src/` toccato, nessun commit.
+- Stato: completato
+- Note per il prossimo: report in `tests/Integration/ROUTES-M1-REPORT.md`. Conviene documentare il contratto di `all()` (A2) prima dell'editor dei menu.
+
+### [2026-12-05 21:20] - Claude
+- Tipo: feature
+- Scope: tappa M1 (lettura rotte): `src/Access/RouteList.php`, `src/Controllers/RoutesController.php`, `src/Views/routes/index.php`, rotta e voce di barra laterale, migrazione `2026-12-05-200001_AddRoutePermissions` (`routes.view` al ruolo del pannello), servizio `rwRoutes`, file di lingua en/it, README, `documentation/configuration.html`, CHANGELOG, `docs/BRIEF-v1.3.md`, test `tests/Unit/Access/RouteListTest.php` e `tests/Integration/RoutesScreenTest.php`
+- Cosa ho fatto: schermata Rotte (`/rolewarden/routes`) e `service('rwRoutes')->all()`, su scelta di Fabio (M1 prima di M4). Collaudo indipendente ROUTES-M1 PASS senza difetti (voce sopra). Push sul branch della PR 1 su richiesta di Fabio. Inoltre, su sua richiesta, staging.rolewarden.com portato alla PR 1 (`2543441`) dal repo demo, branch `staging` `1df5ecf`.
+- Stato: completato
+- Note per il prossimo: ambiguita' A1-A4 del report ROUTES-M1 da portare a Fabio (A2, contratto di `all()`, prima di M4). Staging dipende dal branch della PR: prima di un fast-forward su `main` del demo il vincolo va riportato a `dev-main`. `/rolewarden/setup` della 1.2.0 e' raggiungibile da ospiti (chiede il codice di installazione): decidere se bloccarlo sulla demo pubblica.
+
+### [2026-12-05 21:50] - Claude
+- Tipo: deploy
+- Scope: repo `rolewarden-demo`, branch `staging` a `4d5aca3` (`f2b6847`: modulo a `dafaf97`, `app/Config/RoleWarden.php` con `$menus['demo']`, menu e CSS in `app/Views/demo_home.php`; `4d5aca3`: rotta `rolewarden/setup` dell'app che risponde 404); VPS staging.rolewarden.com. Nessun file del modulo.
+- Cosa ho fatto: su richiesta di Fabio, menu d'esempio filtrato per permesso nella home della demo, wizard di installazione bloccato nella demo, modulo all'ultima versione della PR 1. Deploy staging: migrazione `AddRoutePermissions` applicata; cancellato `writable/rolewarden/install-code.txt` sul server. Verifiche dal vivo: menu ospite "Sign in", admin "Panel, Users, Roles, Routes, Activity, Documents, Sign out", viewer "Panel, Users, Roles, Documents, Sign out"; `/rolewarden/setup` 404 in GET e POST per tutti; noindex presente; log senza errori.
+- Stato: completato. Demo pubblica (`main` del repo demo) ferma alla 1.1 (`2d692b0`).
+- Note per il prossimo: dopo il merge della PR 1 riportare il vincolo del modulo a `dev-main` su `staging`, poi fast-forward di `main` del demo solo su richiesta di Fabio.

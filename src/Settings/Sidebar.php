@@ -30,6 +30,7 @@ final class Sidebar
         'permissions' => '<path d="M2.5 2.5h11v11h-11z"/><path d="M2.5 6.5h11M2.5 10h11M6.5 2.5v11"/>',
         'check' => '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3 3"/><path d="M5 7l1.5 1.5 2.5-2.5"/>',
         'activity' => '<path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.5M2.5 8h.5M2.5 12h.5"/>',
+        'routes' => '<path d="M2.5 4h4l2 4h5M2.5 12h4l2-4"/><circle cx="13" cy="8" r=".75"/>',
         'settings' => '<path d="M2.5 4.5h7M12 4.5h1.5M2.5 11.5h2M7 11.5h6.5"/><circle cx="10.5" cy="4.5" r="1.5"/><circle cx="5.5" cy="11.5" r="1.5"/>',
         'appearance' => '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11"/>',
         'sessions' => '<path d="M2.5 3.5h11v7.5h-11z"/><path d="M5.5 13.5h5"/>',
@@ -103,6 +104,7 @@ final class Sidebar
             ],
             'security' => [
                 ['activity', 'activity.view', static fn (): ?string => self::newActivity($userId)],
+                ['routes', 'routes.view', null],
             ],
             'system' => [
                 ['settings', 'settings.view', null],

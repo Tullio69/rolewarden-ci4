@@ -17,6 +17,7 @@ return [
         'settings' => 'Settings',
         'sessions' => 'Sessions',
         'activity' => 'Activity',
+        'routes' => 'Routes',
         'security' => 'Security',
         'appearance' => 'Appearance',
         'dashboard' => 'Dashboard',
@@ -68,6 +69,9 @@ return [
         ],
         'activity' => [
             'view' => 'Read the activity log',
+        ],
+        'routes' => [
+            'view' => "See the application's routes and the permission that protects each",
         ],
         'security' => [
             'alerts' => 'Receive security alert emails (too many failed sign-ins)',

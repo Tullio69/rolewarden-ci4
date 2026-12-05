@@ -47,7 +47,8 @@ Da confermare con Fabio, nessuna cambia l'API pubblica descritta nel documento.
   indirizzo scritto a mano (A4); la voce `/tickets` non risulta aperta su `/tickets/42`, il
   confronto della pagina corrente e' esatto sul percorso (A6). Documentati cosi', da decidere.
 
-- SortableJS per l'albero drag and drop dell'editor (M4) e' una dipendenza nuova e va contro "JS
-  scritto a mano": da decidere prima di M4.
+- ~~SortableJS~~ deciso il 2026-12-05 da Fabio: l'editor dei menu (M4) usa SortableJS per
+  l'albero drag and drop, copiato come file in `src/Assets/js/vendor/` come Alpine (niente npm),
+  con la licenza (MIT) in `THIRD-PARTY-LICENSES.md`. E' l'unica eccezione al "JS scritto a mano".
 - Le decisioni aperte del documento (versione minima, set di icone, creatore rotte nella 1.3 o
   dopo, voci su rotte senza nome, prezzo).

@@ -15,6 +15,7 @@ return [
         'settings' => 'Impostazioni',
         'sessions' => 'Sessioni',
         'activity' => 'Attività',
+        'routes' => 'Rotte',
         'security' => 'Sicurezza',
         'appearance' => 'Aspetto',
         'dashboard' => 'Dashboard',
@@ -66,6 +67,9 @@ return [
         ],
         'activity' => [
             'view' => 'Leggere il log attività',
+        ],
+        'routes' => [
+            'view' => "Vedere le rotte dell'applicazione e il permesso che protegge ciascuna",
         ],
         'security' => [
             'alerts' => 'Ricevere le email di allarme sicurezza (troppi accessi falliti)',

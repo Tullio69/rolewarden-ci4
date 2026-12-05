@@ -41,6 +41,23 @@ Da confermare con Fabio, nessuna cambia l'API pubblica descritta nel documento.
    slug di menu gia' usato fallisce la validazione di `MenuModel` invece di dare un errore SQL.
    Scelte prudenti, da confermare con Fabio insieme alle ambiguita' del report.
 
+## Scelte di M1 (lettura rotte)
+
+1. Fonte: `DefinedRouteCollector` e `FilterCollector` di CodeIgniter, gli stessi di `spark routes`;
+   il verbo della collezione condivisa si rimette com'era dopo la lettura.
+2. **Rotte dell'auto routing non elencate**: il collettore di CI per l'auto routing svuota le rotte
+   della collezione condivisa e non si puo' usare dentro una richiesta. La pagina dice in testa
+   che l'auto routing e' attivo, come chiede il documento.
+3. Stato: Protetta con `can:` (RoleWarden), `permission:` o `group:` (Shield), anche da soli
+   (chi non ha fatto l'accesso viene comunque respinto); Solo accesso con `session`, `tokens`,
+   `chain`, `jwt`, `hmac` o un filtro che li estende; Aperta altrimenti. Un filtro che non si
+   riesce a calcolare non rende mai una rotta Protetta.
+4. Origine: `app` per gli handler `App\`, le closure e le viste; altrimenti il namespace
+   registrato piu' lungo dell'handler (es. `RoleWarden`, `CodeIgniter\Shield`). Il "file
+   Rolewarden" del documento arriva con il creatore di rotte (M6).
+5. Permesso nuovo `routes.view`, al ruolo del pannello; voce "Rotte" nel gruppo Sicurezza.
+   Eccezioni, CSV, `rolewarden:routes:audit` e tester URL restano in M2.
+
 ## Aperte
 
 - Dal report MENU-M3: un indirizzo `//host/x` porta a un altro sito ed e' ammesso come

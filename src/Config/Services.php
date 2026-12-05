@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace RoleWarden\Config;
 
 use CodeIgniter\Config\BaseService;
+use RoleWarden\Access\RouteList;
 use RoleWarden\Adapters\CiCache;
 use RoleWarden\Adapters\DatabaseStore;
 use RoleWarden\Authorization\Guard;
@@ -41,5 +42,15 @@ class Services extends BaseService
         }
 
         return new Menus();
+    }
+
+    /** The application's routes with the permission that protects each: service('rwRoutes'). */
+    public static function rwRoutes(bool $getShared = true): RouteList
+    {
+        if ($getShared) {
+            return static::getSharedInstance('rwRoutes');
+        }
+
+        return new RouteList();
     }
 }

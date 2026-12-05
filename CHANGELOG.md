@@ -16,6 +16,11 @@ version may require changes on your side, listed under "Upgrading". After any up
   `rolewarden_menu_tree()` returns the filtered items for a template of your own, and
   `service('rwMenu')->registerBadge()` adds counters. Run `php spark migrate -n RoleWarden`
   for the two new tables. See "Menus that follow permissions" in the API documentation.
+- **Routes screen**, `/rolewarden/routes` (new permission `routes.view`, given to the panel
+  role by the migration): every route the application defines with the filters that run before
+  it, the permission or group that protects it and a status (protected, sign-in only, open),
+  filtered by method, origin, status and permission. Same list in code:
+  `service('rwRoutes')->all()`.
 
 ## [1.2.0] - 2026-11-08
 

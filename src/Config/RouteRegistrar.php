@@ -80,6 +80,7 @@ class RouteRegistrar
                 $routes->post('settings', 'SettingsController::update', ['filter' => 'can:settings.update']);
 
                 $routes->get('activity', 'ActivityController::index', ['filter' => 'can:activity.view']);
+                $routes->get('routes', 'RoutesController::index', ['filter' => 'can:routes.view']);
 
                 $routes->post('sidebar', 'AppearanceController::sidebar');
                 $routes->get('appearance', 'AppearanceController::index', ['filter' => 'can:appearance.update']);

@@ -97,6 +97,37 @@ class RoleWarden extends BaseConfig
     public array $dashboardBlocks = [];
 
     /**
+     * Menus of the host application written in code, printed with
+     * rolewarden_menu('slug'): each item shows only to those with its
+     * permissions. A menu stored in the database with the same slug wins.
+     * Example:
+     *
+     *     'sidebar' => ['name' => 'Sidebar', 'items' => [
+     *         ['label' => 'Tickets', 'route' => 'tickets', 'icon' => 'inbox',
+     *          'permissions' => ['tickets.view'], 'badge' => 'tickets.open'],
+     *         ['type' => 'heading', 'label' => 'Admin', 'children' => [
+     *             ['label' => 'Users', 'url' => 'admin/users', 'permissions' => ['users.view', 'users.edit'], 'match' => 'all'],
+     *         ]],
+     *         ['type' => 'divider'],
+     *         ['label' => 'Sign in', 'route' => 'login', 'guestOnly' => true],
+     *     ]],
+     *
+     * Item keys: type (route, url, heading, divider; inferred when left out),
+     * label (text or language key), icon, route and params (for route_to()),
+     * url, newTab, permissions (empty = every signed-in user), match (any or
+     * all), guestOnly, badge (see service('rwMenu')->registerBadge()), active,
+     * children. Hiding an item protects nothing: filter its route as well.
+     *
+     * @var array<string, array{name?: string, description?: string, items: list<array<string, mixed>>}>
+     */
+    public array $menus = [];
+
+    /**
+     * Levels of a menu that are shown: deeper items are ignored.
+     */
+    public int $menuMaxDepth = 3;
+
+    /**
      * Full name of a module table, e.g. table('roles') => 'acl_roles'.
      */
     public function table(string $name): string

@@ -1,0 +1,43 @@
+# Brief v1.3 - RoleWarden (bozza)
+
+Aperto il 2026-12-05. La "Mappa degli accessi" era stata pensata per la 1.2 (documento su Claude
+"Rolewarden 1.2 - Mappa degli accessi: menu e rotte", 2026-11-04, moduli A vista rotte, B editor
+menu, C creatore rotte, tappe M1-M7), ma la 1.2.0 e' uscita col wizard di installazione. Passa
+quindi alla 1.3, con le stesse tappe.
+
+## Ordine deciso il 2026-12-05
+
+Fabio ha chiesto di partire dai menu dinamici che rispettano i permessi: si fa prima la tappa
+M3 (dati e rendering dei menu), poi le altre. Le tappe M1-M2 (lettura rotte) servono all'editor
+dei menu (M4) per il selettore delle rotte.
+
+## Scelte di M3, dove scostano dal documento della Mappa
+
+Da confermare con Fabio, nessuna cambia l'API pubblica descritta nel documento.
+
+1. **Niente campo `groups` sulle voci.** Il documento prevedeva i gruppi Shield in alternativa ai
+   permessi. Va contro il vincolo 2 (il codice controlla permessi, mai ruoli): le voci hanno solo
+   permessi, con `match` any o all.
+2. **Nomi delle tabelle col prefisso del modulo**, `acl_menus` e `acl_menu_items`, invece di
+   `rw_menus` e `rw_menu_items`, come tutte le altre tabelle (`Config\RoleWarden::table()`).
+3. **Cache delle definizioni, non degli alberi filtrati.** Si mette in cache l'insieme dei menu
+   salvati, non filtrato, svuotato da ogni scrittura dei modelli; il filtro gira a ogni richiesta
+   sui permessi che il resolver ha gia' in cache. Cosi' un cambio di ruoli o permessi si vede
+   subito senza una seconda invalidazione, e il costo e' una scansione dell'albero.
+4. **URL delle rotte con `url_to()`**, che da' l'indirizzo completo come `site_url()`. Una voce
+   con rotta inesistente o con parametri sbagliati non si mostra.
+5. **Indirizzi ammessi** per le voci `url`: http, https, mailto, tel, percorsi che iniziano con
+   `/`, `#` o `?`, e percorsi relativi dell'applicazione; ogni altro schema (`javascript:`)
+   nasconde la voce.
+6. **Icone:** la voce porta solo il nome dell'icona (`data-icon`); il set incluso resta una
+   decisione aperta del documento, da prendere con l'editor (M4).
+7. **Ospiti:** le voci senza permessi si mostrano a chi ha fatto l'accesso, come dice il
+   documento; agli ospiti vanno solo le voci `guestOnly` (piu' intestazioni e separatori senza
+   permessi, che spariscono se restano vuoti).
+
+## Aperte
+
+- SortableJS per l'albero drag and drop dell'editor (M4) e' una dipendenza nuova e va contro "JS
+  scritto a mano": da decidere prima di M4.
+- Le decisioni aperte del documento (versione minima, set di icone, creatore rotte nella 1.3 o
+  dopo, voci su rotte senza nome, prezzo).

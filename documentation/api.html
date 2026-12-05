@@ -92,6 +92,40 @@ $routes-&gt;get('reports', 'Reports::index', ['filter' =&gt; 'can:reports.view,i
 &lt;?php endif ?&gt;</code></pre>
     <p>Show a button only to who may use it, and still check on the route or in the controller: hiding a button is not a protection.</p>
 
+    <h2 id="menus">Menus that follow permissions</h2>
+    <p>A menu of your application (a sidebar, a top bar) is declared once and printed with one line; each visitor sees only the items they may use, with no <code>can()</code> in the view. Write it in <code>app/Config/RoleWarden.php</code>:</p>
+<pre><code>public array $menus = [
+    'sidebar' =&gt; ['name' =&gt; 'Sidebar', 'items' =&gt; [
+        ['label' =&gt; 'Tickets', 'route' =&gt; 'tickets', 'icon' =&gt; 'inbox', 'permissions' =&gt; ['tickets.view'], 'badge' =&gt; 'tickets.open'],
+        ['type' =&gt; 'heading', 'label' =&gt; 'Admin', 'children' =&gt; [
+            ['label' =&gt; 'Users', 'url' =&gt; 'admin/users', 'permissions' =&gt; ['users.view', 'users.edit'], 'match' =&gt; 'all'],
+        ]],
+        ['type' =&gt; 'divider'],
+        ['label' =&gt; 'Sign in', 'route' =&gt; 'login', 'guestOnly' =&gt; true],
+    ]],
+];</code></pre>
+<pre><code>&lt;?= rolewarden_menu('sidebar') ?&gt;                                  // a &lt;nav&gt; with nested lists
+&lt;?= rolewarden_menu('sidebar', ['view' =&gt; 'App\Views\nav']) ?&gt;     // your own view, given $menu and $items
+&lt;?php foreach (rolewarden_menu_tree('sidebar') as $item) : ?&gt;       // the filtered items as an array</code></pre>
+    <div class="docs-scroll"><table>
+      <thead><tr><th>Item key</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>type</code></td><td><code>route</code>, <code>url</code>, <code>heading</code> or <code>divider</code>. Left out: <code>route</code> when a route is given, <code>url</code> when a URL is given, otherwise <code>heading</code>.</td></tr>
+        <tr><td><code>label</code></td><td>Text, or a language key such as <code>Menu.tickets</code>.</td></tr>
+        <tr><td><code>route</code>, <code>params</code></td><td>A named route and its parameters, made into a URL by <code>url_to()</code>. An item whose route does not exist is not shown.</td></tr>
+        <tr><td><code>url</code>, <code>newTab</code></td><td>An address: <code>admin/users</code> is a page of the application, <code>/x</code>, <code>#x</code> and full <code>http</code>, <code>https</code>, <code>mailto</code> or <code>tel</code> addresses are kept as written; any other scheme (<code>javascript:</code>) hides the item.</td></tr>
+        <tr><td><code>permissions</code>, <code>match</code></td><td>The permissions needed: any one of them (<code>any</code>, the default) or all (<code>all</code>). Empty: every signed-in user.</td></tr>
+        <tr><td><code>guestOnly</code></td><td>Shown only to visitors who are not signed in. Other items, apart from headings and dividers without permissions, are shown only to signed-in users.</td></tr>
+        <tr><td><code>icon</code></td><td>A name passed to the view as <code>data-icon</code>; the icons themselves are your stylesheet's.</td></tr>
+        <tr><td><code>badge</code></td><td>Key of a counter registered with <code>service('rwMenu')-&gt;registerBadge('tickets.open', fn (?int $userId) =&gt; $count)</code>; 0, null or an empty text shows nothing.</td></tr>
+        <tr><td><code>active</code>, <code>children</code></td><td><code>false</code> hides the item and everything below it; children are nested items, <code>$menuMaxDepth</code> levels at most (3).</td></tr>
+      </tbody>
+    </table></div>
+    <p>A heading with children disappears when none of them is shown; a heading without children disappears when nothing follows it before the next heading or divider; dividers never lead, trail or repeat. The item of the page being shown gets <code>aria-current="page"</code> and the class <code>is-current</code>, the items above it <code>is-open</code>.</p>
+    <p>Menus can also be stored in the database, in the <code>menus</code> and <code>menu_items</code> tables, through <code>RoleWarden\Models\MenuModel</code> and <code>MenuItemModel</code> (<code>permissions</code> and <code>route_params</code> as PHP arrays). A stored menu wins over a configured one with the same slug. Stored menus are cached; writing through the two models empties the cache, a direct query does not. A change of roles or permissions shows at once.</p>
+    <p><code>service('rwMenu')-&gt;forUser($user, 'sidebar')</code> gives the items a user other than the signed-in one sees.</p>
+    <p>Hiding an item is not a protection: give its route the <code>can</code> filter as well.</p>
+
     <h2 id="user">Shield's user entity</h2>
     <p>With <code>$userProvider</code> pointing at <code>\RoleWarden\Models\UserModel</code>, Shield's own calls are answered by RoleWarden:</p>
 <pre><code>auth()-&gt;user()-&gt;can('invoices.view');                     // true if any one is granted

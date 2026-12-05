@@ -7,10 +7,10 @@
 
 ## Stato corrente (lock)
 
-**In lavorazione:** nessuno
-**Agente:** -
-**Dalle:** -
-**Scope:** -
+**In lavorazione:** menu dinamici per permesso (tappa M3 della Mappa degli accessi)
+**Agente:** Claude (sessione cloud, branch `claude/project-thread-f1eqqc`)
+**Dalle:** 2026-12-05 11:40
+**Scope:** nuovi `src/Menus/`, migrazione dei menu, `src/Config/RoleWarden.php` (menu da config), `src/Config/Services.php`, `src/Helpers/rolewarden_helper.php`, `src/Views/menu/`, test in `tests/Unit/Menus` e `tests/Integration/MenusTest.php`
 
 Regola: se trovi "In lavorazione" diverso da "nessuno" e il tuo scope si sovrappone a quello indicato, fermati e segnala all'utente invece di procedere. Se non si sovrappone, puoi lavorare in parallelo ma aggiorna comunque questa sezione aggiungendo il tuo intervento.
 

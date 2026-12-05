@@ -9,7 +9,7 @@ version may require changes on your side, listed under "Upgrading". After any up
 
 ### Added
 - **Menus that follow permissions.** Declare a menu of your application in
-  `app/Config/RoleWarden.php` (`$menus`) or store it in the new `menus` and `menu_items`
+  `app/Config/RoleWarden.php` (`$menus`) or store it in the new `acl_menus` and `acl_menu_items`
   tables, and print it with `rolewarden_menu('sidebar')`: each visitor sees only the items
   whose permissions they hold (any or all of them), guest-only items show to guests, empty
   headings and stray dividers disappear, the current page and its parents are marked.

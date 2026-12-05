@@ -1926,3 +1926,22 @@ Formato di ogni voce:
 - Cosa ho fatto: il progetto entra in Regia (progetto 2). I 14 file di primo livello mancanti dal working tree (spostamento della cartella il 14/11) sono stati ripristinati da HEAD; `.regista.json`, registrazione del vecchio Regista Progetti su Notion, e' stato rimosso dal repository.
 - Stato: completato
 - Note per il prossimo: `CLAUDE.md` e `docs/codecanyon/scheda-prodotto.md` parlano ancora di CodeCanyon. Push di `main` e del tag `v1.2.0` da decidere con Fabio.
+
+### [2026-12-05 10:55] - Claude (Collaudatore ad Hoc, tappa MENU-M3)
+- Tipo: review
+- Scope: solo `tests/Integration/` (`verify-menu-m3.setup.sh`, `verify-menu-m3.py`, `verify-menu-m3.sh`, `verify-menu-m3.out.txt`, `MENU-M3-REPORT.md`) e questa voce
+- Cosa ho fatto: collaudo in nero del commit `de8e984` (menu filtrati per permesso) su un'app CI4 4.7.6 + Shield 1.5 creata da zero in `/tmp/rw-app`, con il modulo caricato via Autoload e cablato a mano, database `rolewarden_test`. Scenario helpdesk (Cliente, Operatore, Helpdesk admin, super admin, utente disattivato, override negativo), richieste HTTP con login Shield, scritture tramite `MenuModel`/`MenuItemModel`, migrate/rollback.
+- Esito: **PASS** sui 10 punti della definizione di fatto (127 controlli HTTP più migrate/rollback, 0 falliti). Stato di approvazione: **approvato** dal collaudo, con due correzioni di documentazione consigliate.
+  - D1: `api.html` e CHANGELOG nominano le tabelle `menus`/`menu_items`, quelle vere sono `acl_menus`/`acl_menu_items`.
+  - D2: il docblock di `$menus` dice `route_to()`, il comportamento e la doc dicono `url_to()`.
+- Ambiguità di specifica (non decise): 7, dettagliate nel report.
+  - A1: uno slug di permesso non valido in una voce manda in 500 la pagina, e `MenuItemModel` lo accetta.
+  - A2: uno slug di menu duplicato via `MenuModel` dà una `DatabaseException` col testo SQL.
+  - A3: i campi dei modelli non sono documentati.
+  - A4: un URL protocol-relative `//host` viene ammesso.
+  - A5: gli indirizzi `?x` non sono documentati.
+  - A6: per la pagina corrente il confronto è esatto e ignora la query string.
+  - A7: con dati incoerenti scritti direttamente nel database alcuni casi falliscono aperti (es. JSON dei permessi non valido).
+- DB: `rolewarden_test` ripristinato. Il dump è identico allo snapshot (SHA-256 `21db1764...65ae`), con 18 tabelle. `rolewarden` non toccato. Server fermato, app di prova fuori dal repository. Nessun commit.
+- Stato: completato
+- Note per il prossimo: report in `tests/Integration/MENU-M3-REPORT.md`. Le ambiguità A1 e A2 conviene deciderle prima dell'editor M4, che scriverà proprio tramite questi modelli.

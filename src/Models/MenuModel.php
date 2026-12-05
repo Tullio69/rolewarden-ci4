@@ -18,6 +18,7 @@ class MenuModel extends Model
     protected $allowedFields = ['slug', 'name', 'description'];
     protected $useTimestamps = true;
     protected $validationRules = [
+        'id' => 'permit_empty|is_natural_no_zero',
         'slug' => 'required|max_length[64]|regex_match[/\A[a-z0-9][a-z0-9_-]*\z/]',
         'name' => 'required|max_length[128]',
     ];
@@ -28,7 +29,19 @@ class MenuModel extends Model
     public function __construct()
     {
         $this->table = config('RoleWarden')->table('menus');
+        // A taken slug fails validation (insert() returns false, errors() says why), never as an SQL error.
+        $this->validationRules['slug'] .= '|is_unique[' . $this->table . '.slug,id,{id}]';
         parent::__construct();
+    }
+
+    /** The primary key goes to validation too, so the slug's own row does not count as taken. */
+    public function update($id = null, $row = null): bool
+    {
+        if (is_numeric($id) && is_array($row)) {
+            $row['id'] = $id;
+        }
+
+        return parent::update($id, $row);
     }
 
     /**

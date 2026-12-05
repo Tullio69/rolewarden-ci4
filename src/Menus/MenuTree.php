@@ -14,8 +14,8 @@ namespace RoleWarden\Menus;
  *   type        'route' | 'url' | 'heading' | 'divider'
  *   label       text or language key
  *   icon        ?string
- *   route       ?string, route name for route_to()
- *   params      list<scalar>, route_to() parameters
+ *   route       ?string, route name for url_to()
+ *   params      list<scalar>, url_to() parameters
  *   url         ?string
  *   newTab      bool
  *   permissions list<string>, empty = every signed-in user
@@ -248,6 +248,7 @@ final class MenuTree
         foreach ($byParent[$parentId] ?? [] as $row) {
             $params = is_string($row['route_params'] ?? null) ? json_decode($row['route_params'], true) : null;
             $permissions = is_string($row['permissions'] ?? null) ? json_decode($row['permissions'], true) : null;
+            $permissions = is_array($permissions) ? $permissions : null;
 
             $nodes[] = self::normalize([
                 'type' => $row['type'],
@@ -257,11 +258,12 @@ final class MenuTree
                 'params' => is_array($params) ? $params : [],
                 'url' => $row['url'] ?? null,
                 'newTab' => (bool) ($row['new_tab'] ?? false),
-                'permissions' => is_array($permissions) ? $permissions : [],
+                'permissions' => $permissions ?? [],
                 'match' => $row['match_mode'] ?? 'any',
                 'guestOnly' => (bool) ($row['guest_only'] ?? false),
                 'badge' => $row['badge_key'] ?? null,
-                'active' => (bool) ($row['is_active'] ?? true),
+                // Permissions that cannot be read must not open the item to everyone.
+                'active' => (bool) ($row['is_active'] ?? true) && ($permissions !== null || ($row['permissions'] ?? null) === null || $row['permissions'] === ''),
                 'children' => [],
             ]);
 

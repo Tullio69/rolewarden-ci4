@@ -113,7 +113,7 @@ class RoleWarden extends BaseConfig
      *     ]],
      *
      * Item keys: type (route, url, heading, divider; inferred when left out),
-     * label (text or language key), icon, route and params (for route_to()),
+     * label (text or language key), icon, route and params (for url_to()),
      * url, newTab, permissions (empty = every signed-in user), match (any or
      * all), guestOnly, badge (see service('rwMenu')->registerBadge()), active,
      * children. Hiding an item protects nothing: filter its route as well.

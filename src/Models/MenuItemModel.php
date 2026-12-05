@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace RoleWarden\Models;
 
 use CodeIgniter\Model;
+use InvalidArgumentException;
 use RoleWarden\Menus\Menus;
 
 /**
  * Items of a stored menu. route_params and permissions are JSON lists:
- * pass them as PHP arrays, they are encoded on the way in. Deleting an item
+ * pass them as PHP arrays, they are encoded on the way in. A permission that
+ * is not an "area.action" slug throws InvalidArgumentException. Deleting an item
  * deletes its children. Every write empties the menu cache.
  */
 class MenuItemModel extends Model
@@ -47,6 +49,12 @@ class MenuItemModel extends Model
      */
     protected function encodeLists(array $data): array
     {
+        foreach (is_array($data['data']['permissions'] ?? null) ? $data['data']['permissions'] : [] as $slug) {
+            if (! is_string($slug) || preg_match('/\A[a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*\z/', $slug) !== 1) {
+                throw new InvalidArgumentException('Menu item permissions must be "area.action" slugs in lowercase, without wildcards.');
+            }
+        }
+
         foreach (['route_params', 'permissions'] as $field) {
             if (isset($data['data'][$field]) && is_array($data['data'][$field])) {
                 $data['data'][$field] = json_encode(array_values($data['data'][$field]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

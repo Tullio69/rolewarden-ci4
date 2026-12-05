@@ -35,7 +35,17 @@ Da confermare con Fabio, nessuna cambia l'API pubblica descritta nel documento.
    documento; agli ospiti vanno solo le voci `guestOnly` (piu' intestazioni e separatori senza
    permessi, che spariscono se restano vuoti).
 
+8. **Dopo il collaudo (MENU-M3, PASS):** un permesso non valido su una voce (`tickets.*`)
+   nasconde la voce invece di mandare in errore la pagina, e `MenuItemModel` lo rifiuta al
+   salvataggio; un JSON di permessi illeggibile nasconde la voce invece di aprirla a tutti; uno
+   slug di menu gia' usato fallisce la validazione di `MenuModel` invece di dare un errore SQL.
+   Scelte prudenti, da confermare con Fabio insieme alle ambiguita' del report.
+
 ## Aperte
+
+- Dal report MENU-M3: un indirizzo `//host/x` porta a un altro sito ed e' ammesso come
+  indirizzo scritto a mano (A4); la voce `/tickets` non risulta aperta su `/tickets/42`, il
+  confronto della pagina corrente e' esatto sul percorso (A6). Documentati cosi', da decidere.
 
 - SortableJS per l'albero drag and drop dell'editor (M4) e' una dipendenza nuova e va contro "JS
   scritto a mano": da decidere prima di M4.

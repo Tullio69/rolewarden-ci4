@@ -1,0 +1,278 @@
+== restore fixture
+== phase main
+/home/user/rolewarden-ci4/tests/Integration/verify-menu-m3.py:390: SyntaxWarning: invalid escape sequence '\$'
+  check(7, "service('rwMenu')->forUser(\$user, slug) as a guest gives hdadmin's items",
+/home/user/rolewarden-ci4/tests/Integration/verify-menu-m3.py:395: SyntaxWarning: invalid escape sequence '\$'
+  check(7, "rolewarden_menu(slug, ['view' => ...]) passes \$menu and \$items to the view",
+PASS [setup] login cliente
+       HTTP 303
+PASS [setup] login operatore
+       HTTP 303
+PASS [setup] login hdadmin
+       HTTP 303
+PASS [setup] login superu
+       HTTP 303
+PASS [setup] login inactiveu
+       HTTP 303
+PASS [setup] login overrideu
+       HTTP 303
+PASS [1] helpdesk menu for cliente
+       got ["Tickets", "New ticket", "---", "Help"]
+PASS [1] helpdesk menu for operatore
+       got ["Tickets", {"H:Desk": ["Queue"]}, "---", "Help"]
+PASS [1] helpdesk menu for hdadmin
+       got ["Tickets", "New ticket", {"H:Desk": ["Queue", {"Reports": ["Monthly"]}]}, "---", {"H:Admin": ["Users", "Roles"]}, "---", "Help"]
+PASS [1] three users get three different menus
+PASS [1] guest sees only the guestOnly item
+       got ["Sign in"]
+PASS [1] cliente does not see guestOnly "Sign in"
+PASS [1] operatore does not see guestOnly "Sign in"
+PASS [1] hdadmin does not see guestOnly "Sign in"
+PASS [1] guest: guestOnly items + headings/dividers without permissions
+       got ["H:G-heading-noperm", "G-guest", "---", "G-guest2", {"H:G-heading-guestonly-children": ["G-guest3"]}]
+PASS [1] guest: item without permissions not shown
+PASS [1] guest: heading with permissions not shown
+PASS [1] signed-in on guests menu: only item without permissions
+       got ["G-noperm"]
+PASS [2] match all: Users shown with users.view+users.edit (hdadmin)
+PASS [2] match all: Users hidden with only users.view (operatore)
+PASS [2] match any: Roles hidden for operatore (neither roles.view nor reports.view)
+PASS [2] heading Admin disappears when no child is visible (operatore)
+PASS [2] active => false hides the item (Profile)
+PASS [2] dividers never lead, trail or repeat
+       got ["DA", "---", "DC"]
+PASS [2] headings: empty heading kept only when followed by something before next heading/divider
+       got ["H:H2-empty-followed-by-visible", "HV", "---", "HW", {"H:H5-children-one-visible": ["HC2"]}]
+PASS [2] children hidden when the parent is hidden (permissions) or inactive
+       got [{"P-visible": ["P-visible-child"]}]
+PASS [2] max depth 3 by default: L4 ignored
+       got [{"L1": [{"L2": ["L3"]}]}]
+PASS [2] no list deeper than level 3 in HTML
+       levels ['1', '2', '3']
+PASS [2] $menuMaxDepth = 2 (via .env) shows two levels
+       got [{"L1": ["L2"]}]
+PASS [3] urls menu rendered
+       HTTP 200
+PASS [3] U-rel shown with href http://127.0.0.1:8099/index.php/admin/users
+       got 'http://127.0.0.1:8099/index.php/admin/users'
+PASS [3] U-abs shown with href /abs/path
+       got '/abs/path'
+PASS [3] U-hash shown with href #frag
+       got '#frag'
+PASS [3] U-query shown with href ?q=1
+       got '?q=1'
+PASS [3] U-https shown with href https://example.com/x
+       got 'https://example.com/x'
+PASS [3] U-http shown with href http://example.com/y
+       got 'http://example.com/y'
+PASS [3] U-mailto shown with href mailto:a@example.com
+       got 'mailto:a@example.com'
+PASS [3] U-tel shown with href tel:+39123
+       got 'tel:+39123'
+PASS [3] U-newtab shown with href https://example.com/nt
+       got 'https://example.com/nt'
+PASS [3] R-params shown with href http://127.0.0.1:8099/index.php/tickets/42
+       got 'http://127.0.0.1:8099/index.php/tickets/42'
+PASS [3] R-plain shown with href http://127.0.0.1:8099/index.php/tickets
+       got 'http://127.0.0.1:8099/index.php/tickets'
+PASS [3] U-js (scheme not allowed) hidden
+PASS [3] U-jsmixed (scheme not allowed) hidden
+PASS [3] U-jsspace (scheme not allowed) hidden
+PASS [3] U-jstab (scheme not allowed) hidden
+PASS [3] U-data (scheme not allowed) hidden
+PASS [3] U-vbs (scheme not allowed) hidden
+PASS [3] U-ftp (scheme not allowed) hidden
+PASS [3] R-missing (route missing / wrong params) hidden
+PASS [3] R-noparams (route missing / wrong params) hidden
+PASS [3] R-badparams (route missing / wrong params) hidden
+PASS [3] no javascript: anywhere in the menu HTML
+PASS [3] newTab: target=_blank with rel noopener
+       attrs {'class': 'rw-menu-link', 'href': 'https://example.com/nt', 'target': '_blank', 'rel': 'noopener noreferrer'}
+PASS [3] no target on items without newTab
+       attrs {'class': 'rw-menu-link', 'href': 'https://example.com/x'}
+OBS [3] protocol-relative url rendered as '//evil.example.com/p'
+PASS [4] current item: aria-current="page" and is-current
+       li class 'rw-menu-item is-current', a {'class': 'rw-menu-link', 'href': 'http://127.0.0.1:8099/index.php/reports/monthly', 'aria-current': 'page'}
+PASS [4] parents of current item are is-open (Reports, heading Desk)
+       Reports 'rw-menu-item is-open', Desk 'rw-menu-heading is-open'
+PASS [4] only one item is current
+       current: ['Monthly']
+PASS [4] non-ancestor not is-open
+       'rw-menu-item'
+PASS [4] url item current on its page (admin/users) and heading is-open
+       Users 'rw-menu-item is-current', Admin 'rw-menu-heading is-open'
+PASS [4] route item with params current on /tickets/42
+       'rw-menu-item is-current'
+PASS [4] three-level chain: L3 current, L2 and L1 is-open
+       L1 'rw-menu-item is-open' L2 'rw-menu-item is-open' L3 'rw-menu-item is-current'
+PASS [5] badge 5 shown
+       '5'
+PASS [5] B-zero: no badge element
+       {'li_class': 'rw-menu-item', 'label': 'B-zero', 'children': [], 'role': None, 'kind': 'item', 'href': 'http://127.0.0.1:8099/index.php/b0', 'a_attrs': {'class': 'rw-menu-link', 'href': 'http://127.0.0.1:8099/index.php/b0'}}
+PASS [5] B-null: no badge element
+       {'li_class': 'rw-menu-item', 'label': 'B-null', 'children': [], 'role': None, 'kind': 'item', 'href': 'http://127.0.0.1:8099/index.php/bn', 'a_attrs': {'class': 'rw-menu-link', 'href': 'http://127.0.0.1:8099/index.php/bn'}}
+PASS [5] B-empty: no badge element
+       {'li_class': 'rw-menu-item', 'label': 'B-empty', 'children': [], 'role': None, 'kind': 'item', 'href': 'http://127.0.0.1:8099/index.php/be', 'a_attrs': {'class': 'rw-menu-link', 'href': 'http://127.0.0.1:8099/index.php/be'}}
+PASS [5] text badge "new" shown
+PASS [5] badge value escaped
+       '<b>x</b>'
+PASS [5] unregistered badge key: item shown without badge
+       {'li_class': 'rw-menu-item', 'label': 'B-unreg', 'children': [], 'role': None, 'kind': 'item', 'href': 'http://127.0.0.1:8099/index.php/bu', 'a_attrs': {'class': 'rw-menu-link', 'href': 'http://127.0.0.1:8099/index.php/bu'}}
+PASS [5] badge callback receives the user id
+       'u1'
+PASS [5] badge from helpdesk config (tickets.open) shown on Tickets
+PASS [7] rolewarden_menu_tree() returns filtered items for the signed-in user
+       labels ['Tickets', 'Desk', 'divider', 'Help']
+PASS [7] rolewarden_menu_tree() unknown slug -> empty
+       {
+    "tree": []
+}
+PASS [7] rolewarden_menu() unknown slug -> empty string
+       HTTP 200 body ''
+PASS [7] service('rwMenu')->forUser(\$user, slug) as a guest gives hdadmin's items
+       labels ['Tickets', 'New ticket', 'Desk', 'divider', 'Admin', 'divider', 'Help']; int id: ['Tickets', 'New ticket', 'Desk', 'divider', 'Admin', 'divider', 'Help']
+PASS [7] rolewarden_menu(slug, ['view' => ...]) passes \$menu and \$items to the view
+       menu {'slug': 'helpdesk', 'name': 'Helpdesk <b>Main</b> & "Co"', 'description': None}
+PASS [7] label as language key translated
+       'Translated tickets'
+PASS [8] no raw <script> from labels or name
+PASS [8] no injected <img>/<i> element
+PASS [8] menu name escaped in aria-label
+       '<script>alert("name")</script>'
+PASS [8] label escaped and readable
+       '<script>alert("label")</script>'
+PASS [8] href with quotes escaped (no attribute injection)
+       attrs {'class': 'rw-menu-link', 'href': '/x?a="onmouseover="alert(1)'}
+PASS [8] icon escaped
+       '"><img src=x onerror=alert(2)>'
+PASS [8] single quotes in href escaped
+       attrs {'class': 'rw-menu-link', 'href': "/y'onclick='alert(3)"}
+PASS [8] helpdesk name with HTML escaped in aria-label
+PASS [9] super admin sees all items with permissions (except his own negative override on reports.view)
+       got ["Tickets", "New ticket", {"H:Desk": ["Queue"]}, "---", {"H:Admin": ["Users", "Roles"]}, "---", "Help"]
+PASS [9] super admin sees items whose permission does not even exist (nobody.has)
+       got ["DA", "---", "DB", "---", "DC", "---", "DD"]
+PASS [9] negative user override (tickets.view) hides Tickets for an hdadmin
+       ["New ticket", {"H:Desk": ["Queue", {"Reports": ["Monthly"]}]}, "---", {"H:Admin": ["Users", "Roles"]}, "---", "Help"]
+PASS [9] inactiveu (hdadmin) sees the full menu while active
+PASS [9] explain() says rule inactive for the deactivated user
+       {
+    "allowed": false,
+    "rule": "inactive",
+    "via": [
+        [
+            9
+        ]
+    ]
+}
+PASS [9] deactivated user sees no item with permissions
+       HTTP 200 got ["Help"]
+PASS [9] forUser() of deactivated user: no item with permissions
+       {
+    "entity": [
+        {
+            "href": "http://127.0.0.1:8099/index.php/help",
+            "current": false,
+            "open": false,
+            "badgeValue": null,
+            "children": [],
+            "type": "url",
+            "label": "Help",
+            "icon": null,
+            "
+PASS [6] MenuModel::insert creates a menu
+       [
+    1
+]
+PASS [6] MenuItemModel::insert with permissions/route_params as PHP arrays
+       [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+]
+PASS [6] stored menu wins over config menu with the same slug (operatore)
+       got ["From DB", {"DB assign": ["DB child"]}, "DB <b>esc</b>"]; name 'Shared from DB'
+PASS [6] stored menu name used
+       'Shared from DB'
+PASS [6] stored route item with route_params builds the URL
+       http://127.0.0.1:8099/index.php/tickets/42
+PASS [6] stored menu: match all, guest_only, is_active, javascript filtered (hdadmin)
+       got ["From DB", {"DB assign": ["DB child"]}, "DB all", "DB <b>esc</b>"]
+PASS [6] stored item: label escaped, badge and new_tab applied
+       {'li_class': 'rw-menu-item', 'label': 'DB <b>esc</b>', 'children': [], 'role': None, 'kind': 'item', 'href': 'http://127.0.0.1:8099/index.php/db-esc', 'a_attrs': {'class': 'rw-menu-link', 'href': 'http://127.0.0.1:8099/index.php/db-esc', 'target': '_blank', 'rel': 'noopener noreferrer'}, 'badge': '5'}
+PASS [6] stored menu for guest: only guest_only item
+       got ["DB guest"]
+PASS [6] update through MenuItemModel visible at the next request
+       ["From DB v2", {"DB assign": ["DB child"]}, "DB <b>esc</b>"]
+PASS [6] update through MenuModel (name) visible at the next request
+       'Shared DB v2'
+PASS [6] next model write empties the cache again
+       ["From DB v3", {"DB assign": ["DB child"]}, "DB <b>esc</b>"]
+PASS [6] delete through MenuItemModel visible at the next request
+       [{"DB assign": ["DB child"]}, "DB <b>esc</b>"]
+PASS [6] role loses tickets.assign: DB item and config Queue disappear at the next request
+       shared ["DB <b>esc</b>"]; helpdesk ["Tickets", "---", "Help"]
+PASS [6] role regains tickets.assign: Queue back at once
+PASS [6] menu stored only in the DB is printed
+PASS [6] deleting the stored menu falls back to the config one
+       got ["From config"] / 
+PASS [8] no SQL error on screen and no 5xx (cliente)
+PASS [8] no SQL error on screen and no 5xx (operatore)
+PASS [8] no SQL error on screen and no 5xx (hdadmin)
+PASS [8] no SQL error on screen and no 5xx (superu)
+PASS [8] no SQL error on screen and no 5xx (inactiveu)
+PASS [8] no SQL error on screen and no 5xx (overrideu)
+PASS [8] no SQL error on screen and no 5xx (guest)
+OBS [3] OBSERVATION: protocol-relative //evil.example.com/p -> '//evil.example.com/p'
+OBS [4] OBSERVATION: on /tickets/42 R-plain (/tickets) li class = 'rw-menu-item'
+OBS [4] OBSERVATION: on /tickets?page=2 Tickets li class = 'rw-menu-item is-current'
+OBS [5] OBSERVATION: guest on badges menu -> None
+OBS [6] OBSERVATION: stored permissions/route_params columns = '["tickets.assign"]\t[42]'
+OBS [6] OBSERVATION: after a direct UPDATE (no model) the menu shows ["From DB v2", {"DB assign": ["DB child"]}, "DB <b>esc</b>"] (doc: a direct query does not empty the cache)
+OBS [6] OBSERVATION: items left in acl_menu_items after MenuModel::delete of their menu: 0
+
+121 checks, 0 failed
+
+== point 10: migrations
+menu tables with the full migration: acl_menus,acl_menu_items
+-- simulate an application not yet migrated: drop the two tables and forget the migration
+menu tables now: 'NULL'
+/home/user/rolewarden-ci4/tests/Integration/verify-menu-m3.py:390: SyntaxWarning: invalid escape sequence '\$'
+  check(7, "service('rwMenu')->forUser(\$user, slug) as a guest gives hdadmin's items",
+/home/user/rolewarden-ci4/tests/Integration/verify-menu-m3.py:395: SyntaxWarning: invalid escape sequence '\$'
+  check(7, "rolewarden_menu(slug, ['view' => ...]) passes \$menu and \$items to the view",
+PASS [10] login hdadmin without menu tables
+PASS [10] config menu works without menu tables
+       HTTP 200 got ["Tickets", "New ticket", {"H:Desk": ["Queue", {"Reports": ["Monthly"]}]}, "---", {"H:Admin": ["Users", "Roles"]}, "---", "Help"] 
+PASS [10] guest: config menu works without menu tables
+       HTTP 200
+PASS [10] slug only in DB: empty, no error, no SQL on screen
+       HTTP 200 ''
+PASS [10] rolewarden_menu_tree() works without menu tables
+       HTTP 200
+PASS [10] panel opens without menu tables (no 5xx, no SQL)
+       HTTP 302
+
+6 checks, 0 failed
+-- php spark migrate -n RoleWarden
+Running all new migrations...
+	Running: (RoleWarden) 2026-12-05-100001_RoleWarden\Database\Migrations\CreateMenus
+Migrations complete.
+migrations row: 2026-12-05-100001 batch 4
+menu tables after migrate: acl_menus,acl_menu_items
+-- php spark migrate:rollback -b 3
+Rolling back migrations to batch:  3
+	Rolling back: (RoleWarden) 2026-12-05-100001_RoleWarden\Database\Migrations\CreateMenus
+Done rolling back migrations.
+menu tables after rollback: 'NULL'
+other acl_ tables still there: 7
+-- migrate again
+Migrations complete.
+menu tables after second migrate: acl_menus,acl_menu_items
+PASS [10] migrate creates acl_menus and acl_menu_items, rollback removes them
+
+== exit codes: main=0 premigration=0 migrations=0

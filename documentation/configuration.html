@@ -60,6 +60,8 @@ class RoleWarden extends \RoleWarden\Config\RoleWarden
         <tr><td><code>extraThemes</code></td><td><code>[]</code></td><td>Themes of your application offered next to Console, Clarity and Contrast: <code>slug =&gt; label</code>. See <a href="views.html#themes">Themes</a>.</td></tr>
         <tr><td><code>themeStylesheet</code></td><td><code>null</code></td><td>URL of a stylesheet of your application loaded after the panel's own.</td></tr>
         <tr><td><code>dashboardBlocks</code></td><td><code>[]</code></td><td>Dashboard blocks of your application, classes extending <code>RoleWarden\Dashboard\Block</code>. See <a href="api.html#dashboard-blocks">Dashboard blocks of your own</a>.</td></tr>
+        <tr><td><code>menus</code></td><td><code>[]</code></td><td>Menus of your application whose items follow permissions, printed with <code>rolewarden_menu('slug')</code>. See <a href="api.html#menus">Menus that follow permissions</a>.</td></tr>
+        <tr><td><code>menuMaxDepth</code></td><td><code>3</code></td><td>Levels of a menu that are shown; deeper items are ignored.</td></tr>
       </tbody>
     </table></div>
 

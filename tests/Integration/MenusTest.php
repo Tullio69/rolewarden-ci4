@@ -177,4 +177,30 @@ final class MenusTest extends DatabaseTestCase
         $this->assertSame(0, $this->db->table(config('RoleWarden')->table('menu_items'))->countAllResults());
         $this->assertNull(service('rwMenu')->definition('sidebar'));
     }
+
+    public function testABadPermissionHidesTheItemNotThePage(): void
+    {
+        $menuId = $this->storedMenu();
+        $this->db->table(config('RoleWarden')->table('menu_items'))->insert(['menu_id' => $menuId, 'type' => 'route', 'label' => 'Wild', 'route_name' => 'reports', 'permissions' => '["tickets.*"]', 'sort' => 5]);
+        $this->db->table(config('RoleWarden')->table('menu_items'))->insert(['menu_id' => $menuId, 'type' => 'route', 'label' => 'Broken', 'route_name' => 'reports', 'permissions' => '{not json', 'sort' => 6]);
+        Menus::forget();
+        $user = $this->userWith('bad@example.com', ['tickets.view']);
+
+        $this->assertSame(['Tickets'], $this->labels(service('rwMenu')->forUser($user, 'sidebar')));
+
+        $this->expectException(\InvalidArgumentException::class);
+        (new MenuItemModel())->insert(['menu_id' => $menuId, 'type' => 'route', 'label' => 'X', 'route_name' => 'reports', 'permissions' => ['tickets.*']]);
+    }
+
+    public function testATakenSlugFailsValidation(): void
+    {
+        $this->storedMenu();
+        $menus = new MenuModel();
+
+        $this->assertFalse($menus->insert(['slug' => 'sidebar', 'name' => 'Again']));
+        $this->assertArrayHasKey('slug', $menus->errors());
+
+        $id = (int) $this->db->table(config('RoleWarden')->table('menus'))->where('slug', 'sidebar')->get()->getRow()->id;
+        $this->assertTrue($menus->update($id, ['slug' => 'sidebar', 'name' => 'Renamed']));
+    }
 }

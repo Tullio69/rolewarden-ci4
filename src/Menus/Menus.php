@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace RoleWarden\Menus;
 
 use CodeIgniter\Shield\Entities\User;
+use InvalidArgumentException;
 use RoleWarden\Install\Readiness;
 use Throwable;
 
@@ -116,9 +117,16 @@ class Menus
 
         $userId = $user instanceof User ? (int) $user->id : $user;
         $resolver = service('rolewarden');
-        $allowed = $userId === null ? null : static fn (array $permissions, string $match): bool => $match === 'all'
-            ? $resolver->canAll($userId, $permissions)
-            : $resolver->canAny($userId, $permissions);
+        $allowed = $userId === null ? null : static function (array $permissions, string $match) use ($resolver, $userId, $slug): bool {
+            try {
+                return $match === 'all' ? $resolver->canAll($userId, $permissions) : $resolver->canAny($userId, $permissions);
+            } catch (InvalidArgumentException) {
+                // A permission that is not a valid "area.action" slug hides the item, never the whole page.
+                log_message('error', 'RoleWarden: menu "{slug}" has an item with an invalid permission; the item is hidden.', ['slug' => $slug]);
+
+                return false;
+            }
+        };
         $current = $this->currentPath();
 
         return MenuTree::visible(
